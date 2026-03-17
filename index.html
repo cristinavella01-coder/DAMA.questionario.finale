@@ -1,0 +1,875 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>La Dama che Unisce – Scheda Metacognitiva</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Source+Serif+4:ital,wght@0,300;0,400;0,600;1,300&display=swap');
+
+  :root {
+    --nero: #1a1a1a;
+    --crema: #f5f0e8;
+    --ocra: #c8973a;
+    --ocra-light: #e8c878;
+    --rosso: #b03030;
+    --verde-scacchi: #2d5a3d;
+    --verde-light: #4a8c5c;
+    --bianco-pedina: #f0ece0;
+    --grigio: #6b6b6b;
+    --shadow: rgba(26,26,26,0.15);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Source Serif 4', Georgia, serif;
+    background: var(--crema);
+    color: var(--nero);
+    min-height: 100vh;
+  }
+
+  /* HEADER */
+  .header {
+    background: var(--verde-scacchi);
+    padding: 2rem 2rem 1.5rem;
+    position: relative;
+    overflow: hidden;
+  }
+  .header::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image:
+      repeating-linear-gradient(45deg, transparent, transparent 20px, rgba(255,255,255,0.03) 20px, rgba(255,255,255,0.03) 40px);
+  }
+  .header-inner {
+    max-width: 760px;
+    margin: 0 auto;
+    position: relative;
+  }
+  .header h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: 2rem;
+    color: var(--ocra-light);
+    line-height: 1.15;
+    margin-bottom: 0.4rem;
+  }
+  .header p {
+    color: rgba(255,255,255,0.75);
+    font-size: 0.95rem;
+    font-style: italic;
+  }
+  .badge-row {
+    display: flex;
+    gap: 0.6rem;
+    margin-top: 1rem;
+    flex-wrap: wrap;
+  }
+  .badge {
+    background: rgba(255,255,255,0.12);
+    border: 1px solid rgba(255,255,255,0.25);
+    color: rgba(255,255,255,0.9);
+    font-size: 0.72rem;
+    padding: 0.25rem 0.65rem;
+    border-radius: 2rem;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  /* TIMER */
+  .timer-bar {
+    background: var(--nero);
+    padding: 0.6rem 2rem;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    justify-content: space-between;
+  }
+  .timer-inner { max-width: 760px; margin: 0 auto; width: 100%; display: flex; align-items: center; gap: 1rem; }
+  .timer-label { color: var(--ocra); font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.08em; white-space: nowrap; }
+  .timer-display {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.4rem;
+    color: white;
+    min-width: 70px;
+  }
+  .timer-display.warning { color: var(--rosso); animation: blink 1s step-end infinite; }
+  @keyframes blink { 50% { opacity: 0.4; } }
+  .progress-wrap { flex: 1; height: 6px; background: rgba(255,255,255,0.15); border-radius: 3px; }
+  .progress-fill { height: 100%; background: var(--ocra); border-radius: 3px; transition: width 1s linear; }
+  .btn-timer {
+    background: none; border: 1px solid var(--ocra); color: var(--ocra);
+    padding: 0.3rem 0.8rem; border-radius: 4px; cursor: pointer;
+    font-size: 0.78rem; letter-spacing: 0.06em; text-transform: uppercase;
+    transition: all 0.2s;
+  }
+  .btn-timer:hover { background: var(--ocra); color: var(--nero); }
+
+  /* MAIN */
+  .main { max-width: 760px; margin: 0 auto; padding: 2rem 1.5rem 4rem; }
+
+  /* INTRO STUDENT */
+  .student-box {
+    background: white;
+    border-left: 4px solid var(--ocra);
+    padding: 1.2rem 1.4rem;
+    margin-bottom: 2rem;
+    border-radius: 0 8px 8px 0;
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 0.8rem;
+  }
+  .student-box label { font-size: 0.75rem; color: var(--grigio); text-transform: uppercase; letter-spacing: 0.06em; display: block; margin-bottom: 0.3rem; }
+  .student-box input {
+    width: 100%; border: none; border-bottom: 1px solid #d0c8b8;
+    background: transparent; font-family: inherit; font-size: 0.95rem;
+    color: var(--nero); padding: 0.2rem 0; outline: none;
+  }
+  .student-box input:focus { border-bottom-color: var(--ocra); }
+
+  /* SEZIONE */
+  .sezione {
+    margin-bottom: 2.5rem;
+    opacity: 0;
+    transform: translateY(18px);
+    animation: fadeUp 0.5s ease forwards;
+  }
+  @keyframes fadeUp { to { opacity: 1; transform: translateY(0); } }
+
+  .sezione-header {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    margin-bottom: 1.2rem;
+  }
+  .sezione-num {
+    width: 36px; height: 36px;
+    background: var(--verde-scacchi);
+    color: var(--ocra-light);
+    font-family: 'Playfair Display', serif;
+    font-size: 1rem;
+    font-weight: 700;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .sezione-titolo {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.15rem;
+    color: var(--verde-scacchi);
+  }
+  .sezione-sub {
+    font-size: 0.8rem;
+    color: var(--grigio);
+    font-style: italic;
+    margin-top: 0.15rem;
+  }
+
+  /* DOMANDA */
+  .domanda {
+    background: white;
+    border-radius: 8px;
+    padding: 1.3rem 1.4rem;
+    margin-bottom: 1rem;
+    box-shadow: 0 1px 6px var(--shadow);
+    transition: box-shadow 0.2s;
+  }
+  .domanda:hover { box-shadow: 0 3px 14px var(--shadow); }
+  .domanda-testo {
+    font-size: 1rem;
+    line-height: 1.6;
+    margin-bottom: 1rem;
+    color: var(--nero);
+  }
+  .domanda-testo strong { color: var(--verde-scacchi); }
+
+  /* LIKERT */
+  .likert {
+    display: flex;
+    gap: 0;
+    border-radius: 6px;
+    overflow: hidden;
+    border: 1px solid #d8d0c0;
+  }
+  .likert label {
+    flex: 1;
+    text-align: center;
+    cursor: pointer;
+    padding: 0.55rem 0.2rem;
+    font-size: 0.78rem;
+    line-height: 1.3;
+    color: var(--grigio);
+    border-right: 1px solid #d8d0c0;
+    transition: all 0.15s;
+    user-select: none;
+  }
+  .likert label:last-child { border-right: none; }
+  .likert input[type=radio] { display: none; }
+  .likert input[type=radio]:checked + span { display: block; }
+  .likert label:has(input:checked) {
+    background: var(--verde-scacchi);
+    color: white;
+  }
+  .likert label:hover:not(:has(input:checked)) { background: #eef5f0; color: var(--verde-scacchi); }
+
+  /* SCELTA MULTIPLA */
+  .opzioni { display: flex; flex-direction: column; gap: 0.5rem; }
+  .opzione {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.7rem;
+    padding: 0.65rem 0.9rem;
+    border: 1px solid #d8d0c0;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.15s;
+    user-select: none;
+  }
+  .opzione:hover { border-color: var(--verde-light); background: #eef5f0; }
+  .opzione input[type=radio] { display: none; }
+  .opzione.selected { background: var(--verde-scacchi); border-color: var(--verde-scacchi); color: white; }
+  .opzione-dot {
+    width: 16px; height: 16px;
+    border: 2px solid #b0a898;
+    border-radius: 50%;
+    flex-shrink: 0;
+    margin-top: 2px;
+    transition: all 0.15s;
+  }
+  .opzione.selected .opzione-dot { background: var(--ocra); border-color: var(--ocra); }
+  .opzione-label { font-size: 0.92rem; line-height: 1.4; }
+
+  /* MULTI-CHECK */
+  .opzione-check { display: flex; align-items: flex-start; gap: 0.7rem; padding: 0.6rem 0.9rem; border: 1px solid #d8d0c0; border-radius: 6px; cursor: pointer; transition: all 0.15s; user-select: none; }
+  .opzione-check:hover { border-color: var(--verde-light); background: #eef5f0; }
+  .opzione-check input[type=checkbox] { display: none; }
+  .opzione-check.selected { background: #eef5f0; border-color: var(--verde-light); }
+  .check-box { width: 16px; height: 16px; border: 2px solid #b0a898; border-radius: 3px; flex-shrink: 0; margin-top: 2px; transition: all 0.15s; display: flex; align-items: center; justify-content: center; }
+  .opzione-check.selected .check-box { background: var(--verde-scacchi); border-color: var(--verde-scacchi); }
+  .check-mark { color: white; font-size: 10px; font-weight: bold; display: none; }
+  .opzione-check.selected .check-mark { display: block; }
+
+  /* TEXTAREA */
+  .risposta-aperta {
+    width: 100%;
+    border: 1px solid #d8d0c0;
+    border-radius: 6px;
+    padding: 0.8rem 1rem;
+    font-family: 'Source Serif 4', serif;
+    font-size: 0.92rem;
+    color: var(--nero);
+    resize: vertical;
+    min-height: 90px;
+    outline: none;
+    transition: border-color 0.2s;
+    background: #fdfaf5;
+  }
+  .risposta-aperta:focus { border-color: var(--verde-light); }
+  .char-count { font-size: 0.72rem; color: #a09080; text-align: right; margin-top: 0.3rem; }
+
+  /* COMPLETAMENTO FRASE */
+  .frase-inizio {
+    font-style: italic;
+    color: var(--grigio);
+    margin-bottom: 0.5rem;
+    font-size: 0.92rem;
+  }
+  .frase-input {
+    width: 100%;
+    border: none;
+    border-bottom: 2px solid var(--ocra);
+    background: transparent;
+    font-family: 'Source Serif 4', serif;
+    font-size: 0.95rem;
+    color: var(--nero);
+    padding: 0.4rem 0;
+    outline: none;
+  }
+  .frase-input:focus { border-bottom-color: var(--verde-scacchi); }
+
+  /* VISUAL EMOTIVA */
+  .emozioni-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0.5rem;
+  }
+  .emozione-btn {
+    border: 1px solid #d8d0c0;
+    border-radius: 8px;
+    padding: 0.6rem 0.4rem;
+    text-align: center;
+    cursor: pointer;
+    font-size: 0.8rem;
+    color: var(--grigio);
+    transition: all 0.15s;
+    background: white;
+    user-select: none;
+  }
+  .emozione-btn .emoji { font-size: 1.5rem; display: block; margin-bottom: 0.2rem; }
+  .emozione-btn:hover { border-color: var(--ocra); color: var(--ocra); }
+  .emozione-btn.selected { background: var(--ocra); border-color: var(--ocra); color: white; }
+
+  /* SEPARATORE DECORATIVO */
+  .sep {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin: 2.5rem 0 2rem;
+    color: #c0b8a8;
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+  }
+  .sep::before, .sep::after { content: ''; flex: 1; height: 1px; background: #d8d0c0; }
+
+  /* SUBMIT */
+  .submit-area {
+    background: var(--verde-scacchi);
+    border-radius: 10px;
+    padding: 2rem;
+    text-align: center;
+    color: white;
+    margin-top: 1rem;
+  }
+  .submit-area h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.3rem;
+    color: var(--ocra-light);
+    margin-bottom: 0.5rem;
+  }
+  .submit-area p { font-size: 0.85rem; opacity: 0.8; margin-bottom: 1.5rem; }
+  .btn-submit {
+    background: var(--ocra);
+    color: var(--nero);
+    border: none;
+    padding: 0.85rem 2.5rem;
+    font-family: 'Playfair Display', serif;
+    font-size: 1.05rem;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.2s;
+    letter-spacing: 0.03em;
+  }
+  .btn-submit:hover { background: var(--ocra-light); transform: translateY(-2px); box-shadow: 0 4px 16px rgba(0,0,0,0.3); }
+
+  /* CONGRATULAZIONI */
+  .congratulazioni {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(26,26,26,0.85);
+    z-index: 100;
+    align-items: center;
+    justify-content: center;
+  }
+  .congratulazioni.show { display: flex; }
+  .congrat-box {
+    background: var(--crema);
+    border-radius: 12px;
+    padding: 2.5rem;
+    text-align: center;
+    max-width: 420px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+    animation: popIn 0.3s cubic-bezier(0.34,1.56,0.64,1);
+  }
+  @keyframes popIn { from { transform: scale(0.8); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+  .congrat-box .pedina { font-size: 3rem; margin-bottom: 0.8rem; }
+  .congrat-box h2 { font-family: 'Playfair Display', serif; font-size: 1.6rem; color: var(--verde-scacchi); margin-bottom: 0.5rem; }
+  .congrat-box p { color: var(--grigio); font-size: 0.9rem; line-height: 1.6; margin-bottom: 1.5rem; }
+  .btn-chiudi { background: var(--verde-scacchi); color: white; border: none; padding: 0.7rem 2rem; border-radius: 6px; cursor: pointer; font-size: 0.9rem; }
+
+  /* NOTA DI PIÈ */
+  .nota { background: #f0ece0; border-top: 1px solid #d8d0c0; padding: 1rem 1.5rem; text-align: center; font-size: 0.72rem; color: #a09080; font-style: italic; }
+
+  /* RESPONSIVE */
+  @media (max-width: 600px) {
+    .student-box { grid-template-columns: 1fr; }
+    .emozioni-grid { grid-template-columns: repeat(3, 1fr); }
+    .header h1 { font-size: 1.5rem; }
+  }
+
+  /* SEZIONE DELAY */
+  .sezione:nth-child(1) { animation-delay: 0.05s; }
+  .sezione:nth-child(2) { animation-delay: 0.12s; }
+  .sezione:nth-child(3) { animation-delay: 0.18s; }
+  .sezione:nth-child(4) { animation-delay: 0.24s; }
+  .sezione:nth-child(5) { animation-delay: 0.30s; }
+  .sezione:nth-child(6) { animation-delay: 0.36s; }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="header-inner">
+    <h1>La Dama che Unisce<br>Scheda Metacognitiva</h1>
+    <p>Rifletti sul percorso che hai fatto — le tue strategie, le tue emozioni, il tuo apprendimento.</p>
+    <div class="badge-row">
+      <span class="badge">♟ Progetto Dama</span>
+      <span class="badge">⏱ 30 minuti</span>
+      <span class="badge">Classe 2ª</span>
+    </div>
+  </div>
+</div>
+
+<!-- TIMER -->
+<div class="timer-bar">
+  <div class="timer-inner">
+    <span class="timer-label">Tempo rimasto</span>
+    <div class="timer-display" id="timerDisplay">30:00</div>
+    <div class="progress-wrap">
+      <div class="progress-fill" id="progressFill" style="width:100%"></div>
+    </div>
+    <button class="btn-timer" id="btnTimer" onclick="toggleTimer()">▶ Avvia</button>
+  </div>
+</div>
+
+<!-- MAIN -->
+<form id="schedaForm" action="https://formspree.io/f/xwvrrdeb" method="POST">
+<div class="main">
+
+  <!-- DATI STUDENTE -->
+  <div class="student-box">
+    <div>
+      <label>Nome e Cognome</label>
+      <input type="text" id="nome" name="nome" placeholder="…">
+    </div>
+    <div>
+      <label>Data</label>
+      <input type="date" id="data" name="data">
+    </div>
+    <div>
+      <label>Classe</label>
+      <input type="text" id="classe" name="classe" placeholder="es. 2ª A">
+    </div>
+  </div>
+
+  <!-- ======== SEZIONE 1 ======== -->
+  <div class="sezione">
+    <div class="sezione-header">
+      <div class="sezione-num">1</div>
+      <div>
+        <div class="sezione-titolo">Guarda indietro — cosa è successo?</div>
+        <div class="sezione-sub">Ripercorri l'esperienza: cosa hai fatto, come è andata.</div>
+      </div>
+    </div>
+
+    <div class="domanda">
+      <div class="domanda-testo">Quale attività hai trovato <strong>più interessante</strong> durante il progetto della dama?</div>
+      <div class="opzioni" id="q1">
+        <label class="opzione" onclick="selezioneRadio(this,'q1')"><div class="opzione-dot"></div><div class="opzione-label">Giocare a dama con i compagni</div></label>
+        <label class="opzione" onclick="selezioneRadio(this,'q1')"><div class="opzione-dot"></div><div class="opzione-label">Raccogliere e annotare i dati delle partite</div></label>
+        <label class="opzione" onclick="selezioneRadio(this,'q1')"><div class="opzione-dot"></div><div class="opzione-label">Lavorare su Excel per organizzare i dati</div></label>
+        <label class="opzione" onclick="selezioneRadio(this,'q1')"><div class="opzione-dot"></div><div class="opzione-label">Calcolare frequenze e costruire grafici in matematica</div></label>
+        <label class="opzione" onclick="selezioneRadio(this,'q1')"><div class="opzione-dot"></div><div class="opzione-label">Realizzare il video / prodotto finale</div></label>
+      </div>
+    </div>
+
+    <div class="domanda">
+      <div class="domanda-testo">Quale ruolo hai ricoperto più spesso durante le partite?</div>
+      <div class="opzioni" id="q2">
+        <label class="opzione" onclick="selezioneRadio(this,'q2')"><div class="opzione-dot"></div><div class="opzione-label">Giocatore/trice</div></label>
+        <label class="opzione" onclick="selezioneRadio(this,'q2')"><div class="opzione-dot"></div><div class="opzione-label">Annotatore/trice (mosse)</div></label>
+        <label class="opzione" onclick="selezioneRadio(this,'q2')"><div class="opzione-dot"></div><div class="opzione-label">Responsabile video</div></label>
+        <label class="opzione" onclick="selezioneRadio(this,'q2')"><div class="opzione-dot"></div><div class="opzione-label">Osservatore/trice</div></label>
+        <label class="opzione" onclick="selezioneRadio(this,'q2')"><div class="opzione-dot"></div><div class="opzione-label">Ho cambiato spesso ruolo</div></label>
+      </div>
+    </div>
+
+    <div class="domanda">
+      <div class="domanda-testo">Completa la frase:</div>
+      <div class="frase-inizio">La cosa che ricordo di più di questo progetto è…</div>
+      <input class="frase-input" type="text" id="q3" name="q3_ricordo" placeholder="scrivi qui">
+    </div>
+  </div>
+
+  <div class="sep">Processo cognitivo</div>
+
+  <!-- ======== SEZIONE 2 ======== -->
+  <div class="sezione">
+    <div class="sezione-header">
+      <div class="sezione-num">2</div>
+      <div>
+        <div class="sezione-titolo">Come hai ragionato?</div>
+        <div class="sezione-sub">Domande sul processo cognitivo — come ha lavorato la tua mente.</div>
+      </div>
+    </div>
+
+    <div class="domanda">
+      <div class="domanda-testo">Quando giocavi a dama, <strong>come decidevi la mossa</strong> da fare?</div>
+      <div class="opzioni" id="q4">
+        <label class="opzione" onclick="selezioneRadio(this,'q4')"><div class="opzione-dot"></div><div class="opzione-label">Muovevo la prima pedina che mi sembrava buona, senza pensarci troppo</div></label>
+        <label class="opzione" onclick="selezioneRadio(this,'q4')"><div class="opzione-dot"></div><div class="opzione-label">Guardavo dove potevo mangiare una pedina dell'avversario</div></label>
+        <label class="opzione" onclick="selezioneRadio(this,'q4')"><div class="opzione-dot"></div><div class="opzione-label">Cercavo di prevedere cosa avrebbe fatto l'avversario dopo la mia mossa</div></label>
+        <label class="opzione" onclick="selezioneRadio(this,'q4')"><div class="opzione-dot"></div><div class="opzione-label">Cercavo di proteggere le mie pedine più in pericolo</div></label>
+      </div>
+    </div>
+
+    <div class="domanda">
+      <div class="domanda-testo">Nel corso delle partite, <strong>la tua strategia è cambiata</strong> rispetto all'inizio del progetto?</div>
+      <div class="likert" id="q5">
+        <label><input type="radio" name="q5" value="1"><span></span>Per niente</label>
+        <label><input type="radio" name="q5" value="2"><span></span>Poco</label>
+        <label><input type="radio" name="q5" value="3"><span></span>Abbastanza</label>
+        <label><input type="radio" name="q5" value="4"><span></span>Molto</label>
+        <label><input type="radio" name="q5" value="5"><span></span>Moltissimo</label>
+      </div>
+    </div>
+
+    <div class="domanda">
+      <div class="domanda-testo">Prova a spiegare: <strong>che ragionamento facevi</strong> mentre annotavi le mosse o inserivi i dati in Excel?</div>
+      <textarea class="risposta-aperta" id="q6" name="q6_ragionamento_excel" placeholder="Descrivi come funzionava la tua mente in quel momento…" oninput="contaChar(this,'count6')"></textarea>
+      <div class="char-count" id="count6">0 caratteri</div>
+    </div>
+
+    <div class="domanda">
+      <div class="domanda-testo">Calcolare le frequenze relative in matematica ti ha fatto capire qualcosa che <strong>già sapevi fare a Excel</strong>?</div>
+      <div class="opzioni" id="q7">
+        <label class="opzione" onclick="selezioneRadio(this,'q7')"><div class="opzione-dot"></div><div class="opzione-label">Sì, ho capito il collegamento tra le due cose</div></label>
+        <label class="opzione" onclick="selezioneRadio(this,'q7')"><div class="opzione-dot"></div><div class="opzione-label">In parte — alcune cose si collegavano, altre no</div></label>
+        <label class="opzione" onclick="selezioneRadio(this,'q7')"><div class="opzione-dot"></div><div class="opzione-label">No, le vedevo come attività separate</div></label>
+        <label class="opzione" onclick="selezioneRadio(this,'q7')"><div class="opzione-dot"></div><div class="opzione-label">Non ho partecipato ad entrambe le attività</div></label>
+      </div>
+    </div>
+  </div>
+
+  <div class="sep">Difficoltà e strategie</div>
+
+  <!-- ======== SEZIONE 3 ======== -->
+  <div class="sezione">
+    <div class="sezione-header">
+      <div class="sezione-num">3</div>
+      <div>
+        <div class="sezione-titolo">Dove hai incontrato difficoltà?</div>
+        <div class="sezione-sub">Riconoscere gli ostacoli è il primo passo per superarli.</div>
+      </div>
+    </div>
+
+    <div class="domanda">
+      <div class="domanda-testo">Seleziona le attività che hai trovato <strong>più difficili</strong> (puoi scegliere più risposte):</div>
+      <div class="opzioni" id="q8" style="display:flex;flex-direction:column;gap:0.5rem;">
+        <label class="opzione-check" onclick="selezioneCheck(this)"><div class="check-box"><span class="check-mark">✓</span></div><div class="opzione-label">Ricordare le regole della dama</div></label>
+        <label class="opzione-check" onclick="selezioneCheck(this)"><div class="check-box"><span class="check-mark">✓</span></div><div class="opzione-label">Annotare le mosse in tempo reale</div></label>
+        <label class="opzione-check" onclick="selezioneCheck(this)"><div class="check-box"><span class="check-mark">✓</span></div><div class="opzione-label">Lavorare in gruppo e rispettare i ruoli</div></label>
+        <label class="opzione-check" onclick="selezioneCheck(this)"><div class="check-box"><span class="check-mark">✓</span></div><div class="opzione-label">Usare Excel (formule, tabelle)</div></label>
+        <label class="opzione-check" onclick="selezioneCheck(this)"><div class="check-box"><span class="check-mark">✓</span></div><div class="opzione-label">Calcolare frequenze relative e angoli</div></label>
+        <label class="opzione-check" onclick="selezioneCheck(this)"><div class="check-box"><span class="check-mark">✓</span></div><div class="opzione-label">Costruire l'aerogramma con il goniometro</div></label>
+        <label class="opzione-check" onclick="selezioneCheck(this)"><div class="check-box"><span class="check-mark">✓</span></div><div class="opzione-label">Interpretare i grafici statistici</div></label>
+        <label class="opzione-check" onclick="selezioneCheck(this)"><div class="check-box"><span class="check-mark">✓</span></div><div class="opzione-label">Realizzare il video / prodotto finale</div></label>
+      </div>
+    </div>
+
+    <div class="domanda">
+      <div class="domanda-testo">Quando hai trovato una difficoltà, <strong>cosa hai fatto</strong> di solito?</div>
+      <div class="opzioni" id="q9">
+        <label class="opzione" onclick="selezioneRadio(this,'q9')"><div class="opzione-dot"></div><div class="opzione-label">Ho chiesto aiuto alla tirocinante o al docente</div></label>
+        <label class="opzione" onclick="selezioneRadio(this,'q9')"><div class="opzione-dot"></div><div class="opzione-label">Ho chiesto aiuto a un compagno</div></label>
+        <label class="opzione" onclick="selezioneRadio(this,'q9')"><div class="opzione-dot"></div><div class="opzione-label">Ho riletto i materiali (guida, PowerPoint)</div></label>
+        <label class="opzione" onclick="selezioneRadio(this,'q9')"><div class="opzione-dot"></div><div class="opzione-label">Ho provato da solo/a per tentativi</div></label>
+        <label class="opzione" onclick="selezioneRadio(this,'q9')"><div class="opzione-dot"></div><div class="opzione-label">Ho lasciato perdere e aspettato</div></label>
+      </div>
+    </div>
+
+    <div class="domanda">
+      <div class="domanda-testo">Completa la frase:</div>
+      <div class="frase-inizio">La difficoltà che ho superato meglio è stata…</div>
+      <input class="frase-input" type="text" id="q10" placeholder="scrivi qui">
+      <br><br>
+      <div class="frase-inizio">…e l'ho superata perché…</div>
+      <input class="frase-input" type="text" id="q10b" placeholder="scrivi qui">
+    </div>
+  </div>
+
+  <div class="sep">Collaborazione e gruppo</div>
+
+  <!-- ======== SEZIONE 4 ======== -->
+  <div class="sezione">
+    <div class="sezione-header">
+      <div class="sezione-num">4</div>
+      <div>
+        <div class="sezione-titolo">Come hai lavorato con gli altri?</div>
+        <div class="sezione-sub">La competenza sociale si impara — anche giocando.</div>
+      </div>
+    </div>
+
+    <div class="domanda">
+      <div class="domanda-testo">Valuta il tuo <strong>contributo al lavoro di gruppo</strong> durante le partite e le attività:</div>
+      <div class="likert" id="q11">
+        <label><input type="radio" name="q11" value="1"><span></span>Non ho collaborato</label>
+        <label><input type="radio" name="q11" value="2"><span></span>Poco</label>
+        <label><input type="radio" name="q11" value="3"><span></span>Abbastanza</label>
+        <label><input type="radio" name="q11" value="4"><span></span>Bene</label>
+        <label><input type="radio" name="q11" value="5"><span></span>Molto bene</label>
+      </div>
+    </div>
+
+    <div class="domanda">
+      <div class="domanda-testo">C'è stato un momento in cui hai aiutato un compagno o una compagna? <strong>Descrivi brevemente cosa è successo:</strong></div>
+      <textarea class="risposta-aperta" id="q12" name="q12_aiuto_compagno" placeholder="Racconta l'episodio…" oninput="contaChar(this,'count12')"></textarea>
+      <div class="char-count" id="count12">0 caratteri</div>
+    </div>
+
+    <div class="domanda">
+      <div class="domanda-testo">Lavorare con persone di ruoli diversi (giocatore, annotatore, osservatore…) ti ha aiutato a <strong>capire meglio il gioco e i dati</strong>?</div>
+      <div class="opzioni" id="q13">
+        <label class="opzione" onclick="selezioneRadio(this,'q13')"><div class="opzione-dot"></div><div class="opzione-label">Sì, vedere le cose dal punto di vista di un altro ruolo mi ha fatto capire di più</div></label>
+        <label class="opzione" onclick="selezioneRadio(this,'q13')"><div class="opzione-dot"></div><div class="opzione-label">In parte — qualcosa sì, ma non sempre</div></label>
+        <label class="opzione" onclick="selezioneRadio(this,'q13')"><div class="opzione-dot"></div><div class="opzione-label">No, avrei capito lo stesso anche da solo/a</div></label>
+        <label class="opzione" onclick="selezioneRadio(this,'q13')"><div class="opzione-dot"></div><div class="opzione-label">Non ci avevo mai pensato</div></label>
+      </div>
+    </div>
+  </div>
+
+  <div class="sep">Emozioni e motivazione</div>
+
+  <!-- ======== SEZIONE 5 ======== -->
+  <div class="sezione">
+    <div class="sezione-header">
+      <div class="sezione-num">5</div>
+      <div>
+        <div class="sezione-titolo">Come ti sei sentito/a?</div>
+        <div class="sezione-sub">Le emozioni fanno parte dell'apprendimento — non c'è risposta giusta.</div>
+      </div>
+    </div>
+
+    <div class="domanda">
+      <div class="domanda-testo">Seleziona le <strong>emozioni</strong> che hai provato durante il progetto (puoi scegliere più di una):</div>
+      <div class="emozioni-grid" id="q14">
+        <div class="emozione-btn" onclick="this.classList.toggle('selected')"><span class="emoji">😊</span>Soddisfazione</div>
+        <div class="emozione-btn" onclick="this.classList.toggle('selected')"><span class="emoji">😤</span>Frustrazione</div>
+        <div class="emozione-btn" onclick="this.classList.toggle('selected')"><span class="emoji">🤔</span>Curiosità</div>
+        <div class="emozione-btn" onclick="this.classList.toggle('selected')"><span class="emoji">😴</span>Noia</div>
+        <div class="emozione-btn" onclick="this.classList.toggle('selected')"><span class="emoji">😰</span>Ansia</div>
+        <div class="emozione-btn" onclick="this.classList.toggle('selected')"><span class="emoji">🎉</span>Divertimento</div>
+        <div class="emozione-btn" onclick="this.classList.toggle('selected')"><span class="emoji">😐</span>Indifferenza</div>
+        <div class="emozione-btn" onclick="this.classList.toggle('selected')"><span class="emoji">💪</span>Senso di sfida</div>
+        <div class="emozione-btn" onclick="this.classList.toggle('selected')"><span class="emoji">😟</span>Insicurezza</div>
+        <div class="emozione-btn" onclick="this.classList.toggle('selected')"><span class="emoji">🤝</span>Senso di squadra</div>
+        <div class="emozione-btn" onclick="this.classList.toggle('selected')"><span class="emoji">😮</span>Sorpresa</div>
+        <div class="emozione-btn" onclick="this.classList.toggle('selected')"><span class="emoji">🌟</span>Orgoglio</div>
+      </div>
+    </div>
+
+    <div class="domanda">
+      <div class="domanda-testo">C'è stato un momento in cui hai avuto <strong>voglia di smettere o di non partecipare</strong>? Se sì, cosa ti ha fatto andare avanti?</div>
+      <textarea class="risposta-aperta" id="q15" name="q15_voglia_smettere" placeholder="Racconta…" oninput="contaChar(this,'count15')"></textarea>
+      <div class="char-count" id="count15">0 caratteri</div>
+    </div>
+
+    <div class="domanda">
+      <div class="domanda-testo">Completa la frase:</div>
+      <div class="frase-inizio">Mi sono sentito/a più capace quando…</div>
+      <input class="frase-input" type="text" id="q16" name="q16_piu_capace" placeholder="scrivi qui">
+    </div>
+  </div>
+
+  <div class="sep">Apprendimento e trasferimento</div>
+
+  <!-- ======== SEZIONE 6 ======== -->
+  <div class="sezione">
+    <div class="sezione-header">
+      <div class="sezione-num">6</div>
+      <div>
+        <div class="sezione-titolo">Cosa porti con te?</div>
+        <div class="sezione-sub">Riflessione finale sull'apprendimento e sui passi futuri.</div>
+      </div>
+    </div>
+
+    <div class="domanda">
+      <div class="domanda-testo">Ripensando a tutto il percorso, quanto pensi di <strong>aver imparato qualcosa di nuovo</strong>?</div>
+      <div class="likert" id="q17">
+        <label><input type="radio" name="q17" value="1"><span></span>Quasi nulla</label>
+        <label><input type="radio" name="q17" value="2"><span></span>Poco</label>
+        <label><input type="radio" name="q17" value="3"><span></span>Qualcosa</label>
+        <label><input type="radio" name="q17" value="4"><span></span>Abbastanza</label>
+        <label><input type="radio" name="q17" value="5"><span></span>Molto</label>
+      </div>
+    </div>
+
+    <div class="domanda">
+      <div class="domanda-testo">Secondo te, <strong>in quale altro contesto</strong> potresti usare quello che hai imparato in questo progetto?</div>
+      <div class="opzioni" id="q18">
+        <label class="opzione" onclick="selezioneRadio(this,'q18')"><div class="opzione-dot"></div><div class="opzione-label">Nelle materie d'indirizzo (es. analizzare dati aziendali con Excel)</div></label>
+        <label class="opzione" onclick="selezioneRadio(this,'q18')"><div class="opzione-dot"></div><div class="opzione-label">In un altro progetto scolastico che richiede lavoro di gruppo</div></label>
+        <label class="opzione" onclick="selezioneRadio(this,'q18')"><div class="opzione-dot"></div><div class="opzione-label">Nella vita quotidiana (prendere decisioni, pianificare)</div></label>
+        <label class="opzione" onclick="selezioneRadio(this,'q18')"><div class="opzione-dot"></div><div class="opzione-label">Non vedo altri contesti in cui usarlo</div></label>
+      </div>
+    </div>
+
+    <div class="domanda">
+      <div class="domanda-testo">Se dovessi <strong>spiegare a un compagno di un'altra classe</strong> cosa avete fatto, cosa diresti in tre parole o frasi brevi?</div>
+      <textarea class="risposta-aperta" id="q19" name="q19_tre_parole" placeholder="1. …   2. …   3. …" style="min-height:70px;" oninput="contaChar(this,'count19')"></textarea>
+      <div class="char-count" id="count19">0 caratteri</div>
+    </div>
+
+    <div class="domanda">
+      <div class="domanda-testo">Completa le ultime due frasi:</div>
+      <div class="frase-inizio">Una cosa che ho fatto bene in questo progetto è…</div>
+      <input class="frase-input" type="text" id="q20a" name="q20a_fatto_bene" placeholder="scrivi qui" style="margin-bottom:1.2rem;">
+      <br><br>
+      <div class="frase-inizio">La prossima volta proverò a…</div>
+      <input class="frase-input" type="text" id="q20b" name="q20b_prossima_volta" placeholder="scrivi qui">
+    </div>
+
+    <div class="domanda">
+      <div class="domanda-testo">Rigiocheresti a dama a scuola, <strong>anche senza il fattore tempo o i voti</strong>? Perché?</div>
+      <textarea class="risposta-aperta" id="q21" name="q21_rigiocare" placeholder="Scrivi la tua risposta sincera…" oninput="contaChar(this,'count21')"></textarea>
+      <div class="char-count" id="count21">0 caratteri</div>
+    </div>
+  </div>
+
+  <!-- SUBMIT -->
+  <div class="submit-area">
+    <h3>Hai finito! ♟</h3>
+    <p>Rileggi le tue risposte se hai ancora tempo, poi consegna la scheda alla tirocinante.</p>
+    <button type="button" class="btn-submit" onclick="consegna()">Consegna la scheda</button>
+  </div>
+
+</div><!-- fine main -->
+</form>
+
+<!-- POPUP CONGRATULAZIONI -->
+<div class="congratulazioni" id="congrat">
+  <div class="congrat-box">
+    <div class="pedina">♟</div>
+    <h2>Scheda consegnata!</h2>
+    <p>Hai completato la riflessione sul progetto La Dama che Unisce.<br>Le tue risposte sono preziose — grazie per la tua sincerità.</p>
+    <button class="btn-chiudi" onclick="document.getElementById('congrat').classList.remove('show')">Chiudi</button>
+  </div>
+</div>
+
+<!-- NOTA -->
+<div class="nota">Progetto didattico "La Dama che Unisce" · Scheda metacognitiva finale</div>
+
+<script>
+// ---- TIMER ----
+const DURATA = 30 * 60;
+let secondiRimasti = DURATA;
+let timerRunning = false;
+let intervalId = null;
+
+function toggleTimer() {
+  if (!timerRunning) {
+    timerRunning = true;
+    document.getElementById('btnTimer').textContent = '⏸ Pausa';
+    intervalId = setInterval(tickTimer, 1000);
+  } else {
+    timerRunning = false;
+    document.getElementById('btnTimer').textContent = '▶ Riprendi';
+    clearInterval(intervalId);
+  }
+}
+
+function tickTimer() {
+  secondiRimasti--;
+  if (secondiRimasti <= 0) {
+    secondiRimasti = 0;
+    clearInterval(intervalId);
+    timerRunning = false;
+    document.getElementById('btnTimer').textContent = '⏰ Scaduto';
+  }
+  const min = Math.floor(secondiRimasti / 60);
+  const sec = secondiRimasti % 60;
+  const display = document.getElementById('timerDisplay');
+  display.textContent = String(min).padStart(2,'0') + ':' + String(sec).padStart(2,'0');
+  display.classList.toggle('warning', secondiRimasti <= 300);
+  const perc = (secondiRimasti / DURATA) * 100;
+  document.getElementById('progressFill').style.width = perc + '%';
+}
+
+// ---- RADIO SINGOLO ----
+function selezioneRadio(el, gruppo) {
+  document.querySelectorAll('#' + gruppo + ' .opzione').forEach(o => o.classList.remove('selected'));
+  el.classList.add('selected');
+}
+
+// ---- CHECKBOX MULTIPLO ----
+function selezioneCheck(el) {
+  el.classList.toggle('selected');
+}
+
+// ---- CONTATORE CARATTERI ----
+function contaChar(el, countId) {
+  document.getElementById(countId).textContent = el.value.length + ' caratteri';
+}
+
+// ---- CONSEGNA CON FORMSPREE ----
+async function consegna() {
+  const form = document.getElementById('schedaForm');
+
+  // Raccogli selezioni radio (opzione cliccata)
+  const radioMap = {
+    q1: 'q1_attivita_interessante',
+    q2: 'q2_ruolo',
+    q4: 'q4_strategia_gioco',
+    q7: 'q7_collegamento_excel_mat',
+    q9: 'q9_gestione_difficolta',
+    q13: 'q13_ruoli_aiutano',
+    q18: 'q18_contesto_trasferimento'
+  };
+  Object.entries(radioMap).forEach(([groupId, fieldName]) => {
+    const sel = document.querySelector('#' + groupId + ' .opzione.selected .opzione-label');
+    let hidden = form.querySelector('input[name="' + fieldName + '"]');
+    if (!hidden) { hidden = document.createElement('input'); hidden.type = 'hidden'; hidden.name = fieldName; form.appendChild(hidden); }
+    hidden.value = sel ? sel.textContent.trim() : '(nessuna risposta)';
+  });
+
+  // Raccogli Likert (radio standard)
+  ['q5','q11','q17'].forEach(name => {
+    const checked = form.querySelector('input[name="' + name + '"]:checked');
+    const labels = ['Per niente','Poco','Abbastanza','Molto','Moltissimo'];
+    const labels11 = ['Non ho collaborato','Poco','Abbastanza','Bene','Molto bene'];
+    const labels17 = ['Quasi nulla','Poco','Qualcosa','Abbastanza','Molto'];
+    let hidden = form.querySelector('input[data-likert="' + name + '"]');
+    if (!hidden) { hidden = document.createElement('input'); hidden.type = 'hidden'; hidden.name = name + '_testo'; hidden.setAttribute('data-likert', name); form.appendChild(hidden); }
+    if (checked) {
+      const val = parseInt(checked.value) - 1;
+      hidden.value = (name === 'q5' ? labels : name === 'q11' ? labels11 : labels17)[val];
+    } else { hidden.value = '(nessuna risposta)'; }
+  });
+
+  // Raccogli checkbox difficoltà
+  const checks = Array.from(document.querySelectorAll('#q8 .opzione-check.selected .opzione-label')).map(e => e.textContent.trim());
+  let hiddenCheck = form.querySelector('input[name="q8_difficolta"]');
+  if (!hiddenCheck) { hiddenCheck = document.createElement('input'); hiddenCheck.type = 'hidden'; hiddenCheck.name = 'q8_difficolta'; form.appendChild(hiddenCheck); }
+  hiddenCheck.value = checks.length ? checks.join(' | ') : '(nessuna selezionata)';
+
+  // Raccogli emozioni selezionate
+  const emozioni = Array.from(document.querySelectorAll('#q14 .emozione-btn.selected')).map(e => e.textContent.replace(/\n/g,' ').trim());
+  let hiddenEmo = form.querySelector('input[name="q14_emozioni"]');
+  if (!hiddenEmo) { hiddenEmo = document.createElement('input'); hiddenEmo.type = 'hidden'; hiddenEmo.name = 'q14_emozioni'; form.appendChild(hiddenEmo); }
+  hiddenEmo.value = emozioni.length ? emozioni.join(' | ') : '(nessuna selezionata)';
+
+  // Raccogli completamento frasi q10 e q10b
+  ['q10','q10b'].forEach(id => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    let hidden = form.querySelector('input[name="' + id + '"]');
+    if (!hidden) { hidden = document.createElement('input'); hidden.type = 'hidden'; hidden.name = id === 'q10' ? 'q10_difficolta_superata' : 'q10b_come_superata'; form.appendChild(hidden); }
+    hidden.value = el.value || '(nessuna risposta)';
+  });
+
+  // Invio a Formspree
+  const data = new FormData(form);
+  try {
+    const res = await fetch('https://formspree.io/f/xwvrrdeb', { method: 'POST', body: data, headers: { 'Accept': 'application/json' } });
+    if (res.ok) {
+      document.getElementById('congrat').classList.add('show');
+      clearInterval(intervalId);
+      timerRunning = false;
+      document.getElementById('btnTimer').textContent = '✓ Consegnato';
+    } else {
+      alert('Ops! Qualcosa non ha funzionato. Riprova o chiama la tirocinante.');
+    }
+  } catch(e) {
+    alert('Errore di connessione. Assicurati di essere connesso a internet.');
+  }
+}
+
+// ---- DATA DEFAULT ----
+document.getElementById('data').value = new Date().toISOString().split('T')[0];
+</script>
+
+</body>
+</html>
